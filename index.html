@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中文词汇学习乐园 - 完整版</title>
+    <style>
+        :root {
+            --primary-color: #4A90E2;
+            --secondary-color: #F39C12;
+            --success-color: #2ECC71;
+            --error-color: #E74C3C;
+            --bg-color: #F4F7F6;
+            --card-bg: #FFFFFF;
+            --text-main: #333333;
+            --text-muted: #777777;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 10px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            background-color: #ddd;
+            color: #555;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 4px 10px rgba(74, 144, 226, 0.4);
+        }
+
+        /* 学习部分样式 */
+        #study-section {
+            display: block;
+            width: 100%;
+            max-width: 1200px;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .study-controls {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .search-box {
+            padding: 10px 15px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            font-size: 16px;
+            width: 250px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .search-box:focus {
+            border-color: var(--primary-color);
+        }
+
+        .word-count {
+            color: var(--text-muted);
+            align-self: center;
+            font-size: 14px;
+        }
+
+        .word-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 15px;
+        }
+
+        .word-card {
+            border: 1px solid #eee;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            transition: transform 0.2s;
+            background: #fafafa;
+        }
+
+        .word-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            border-color: var(--primary-color);
+        }
+
+        .word-chinese {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .word-pinyin {
+            font-size: 15px;
+            color: var(--secondary-color);
+            margin-bottom: 5px;
+        }
+
+        .word-english {
+            font-size: 15px;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        /* 练习部分样式 */
+        #quiz-section {
+            display: none;
+            width: 100%;
+            max-width: 600px;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        .progress {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .question-word {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .question-pinyin {
+            font-size: 20px;
+            color: var(--secondary-color);
+            margin-bottom: 30px;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            padding: 15px;
+            font-size: 18px;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary-color);
+            background: #f0f7ff;
+        }
+
+        .option-btn.correct {
+            background-color: var(--success-color);
+            color: white;
+            border-color: var(--success-color);
+        }
+
+        .option-btn.wrong {
+            background-color: var(--error-color);
+            color: white;
+            border-color: var(--error-color);
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            min-height: 30px;
+        }
+
+        .next-btn {
+            margin-top: 20px;
+            padding: 12px 30px;
+            font-size: 18px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            display: none;
+        }
+
+        .next-btn:hover {
+            background-color: #357ABD;
+        }
+
+        .result-screen {
+            display: none;
+        }
+
+        .result-screen h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .restart-btn {
+            padding: 12px 30px;
+            font-size: 18px;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🌟 中文词汇学习乐园 (完整版) 🌟</h1>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('study')">📖 学习模式</button>
+        <button class="tab-btn" onclick="switchTab('quiz')">✏️ 练习模式</button>
+    </div>
+
+    <!-- 学习部分 -->
+    <div id="study-section">
+        <div class="study-controls">
+            <input type="text" class="search-box" id="search-input" placeholder="🔍 搜索中文、拼音或英文..." oninput="filterWords()">
+            <span class="word-count" id="word-count">共 0 个词汇</span>
+        </div>
+        <div class="word-grid" id="word-grid"></div>
+    </div>
+
+    <!-- 练习部分 -->
+    <div id="quiz-section">
+        <div id="quiz-content">
+            <div class="progress" id="progress-text">题目: 1 / 10</div>
+            <div class="question-word" id="question-word">...</div>
+            <div class="question-pinyin" id="question-pinyin">...</div>
+            
+            <div class="options-container" id="options-container"></div>
+            
+            <div class="feedback" id="feedback-text"></div>
+            <button class="next-btn" id="next-btn" onclick="nextQuestion()">下一题 ➡️</button>
+        </div>
+
+        <div class="result-screen" id="result-screen">
+            <h2>🎉 练习完成！</h2>
+            <p style="font-size: 20px; margin-bottom: 20px;">
+                你的得分: <strong id="score-text" style="color: var(--primary-color); font-size: 28px;">0</strong> / 10
+            </p>
+            <p id="result-msg" style="color: var(--text-muted); margin-bottom: 20px;"></p>
+            <button class="restart-btn" onclick="startQuiz()">🔄 再试一次</button>
+        </div>
+    </div>
+
+    <script>
+        // 完整词汇数据（合并了所有图片内容）
+        const vocabulary = [
+            // ===== 第一组图片 (Y5-B3C4 页1-2) =====
+            { cn: "打板球", py: "dǎ bǎn qiú", en: "play cricket" },
+            { cn: "打羽毛球", py: "dǎ yǔ máo qiú", en: "play badminton" },
+            { cn: "打乒乓球", py: "dǎ pīng pāng qiú", en: "play ping pong" },
+            { cn: "打保龄球", py: "dǎ bǎo líng qiú", en: "play bowling" },
+            { cn: "打桌球", py: "dǎ zhuō qiú", en: "play pool" },
+            { cn: "爱好", py: "ài hào", en: "hobby" },
+            { cn: "今天", py: "jīn tiān", en: "today" },
+            { cn: "明天", py: "míng tiān", en: "tomorrow" },
+            { cn: "后天", py: "hòu tiān", en: "day after tomorrow" },
+            { cn: "弹钢琴", py: "tán gāng qín", en: "play piano" },
+            { cn: "桌球", py: "zhuō qiú", en: "pool / snooker" },
+            { cn: "羽毛球", py: "yǔ máo qiú", en: "badminton" },
+            { cn: "保龄球", py: "bǎo líng qiú", en: "bowling" },
+            { cn: "让", py: "ràng", en: "to allow" },
+            { cn: "游泳", py: "yóu yǒng", en: "swim" },
+            { cn: "打曲棍球", py: "dǎ qū gùn qiú", en: "play hockey" },
+            { cn: "合唱团/队", py: "hé chàng tuán / duì", en: "choir" },
+            { cn: "队员", py: "duì yuán", en: "team member" },
+            { cn: "练习", py: "liàn xí", en: "practice" },
+            { cn: "一边", py: "yì biān", en: "one side / while" },
+            { cn: "弹吉他", py: "tán jí tā", en: "play guitar" },
+            { cn: "拉小提琴", py: "lā xiǎo tí qín", en: "play violin" },
+            { cn: "冰上曲棍球", py: "bīng shàng qū gùn qiú", en: "hockey" },
+            { cn: "棒球", py: "bàng qiú", en: "baseball" },
+            { cn: "橄榄球", py: "gǎn lǎn qiú", en: "rugby" },
+            { cn: "跳舞", py: "tiào wǔ", en: "dance" },
+            { cn: "课外活动", py: "kè wài huó dòng", en: "extracurricular activity / ASA" },
+            { cn: "高尔夫球", py: "gāo ěr fū qiú", en: "golf" },
+            { cn: "击剑", py: "jī jiàn", en: "fencing" },
+            { cn: "网球", py: "wǎng qiú", en: "tennis" },
+            { cn: "壁球", py: "bì qiú", en: "squash" },
+            { cn: "一般", py: "yì bān", en: "general / usually" },
+            { cn: "还会", py: "hái huì", en: "also can" },
+            { cn: "经常", py: "jīng cháng", en: "often" },
+            { cn: "然后", py: "rán hòu", en: "then" },
+            { cn: "画画", py: "huà huà", en: "draw" },
+            { cn: "开始", py: "kāi shǐ", en: "start" },
+            { cn: "有时候", py: "yǒu shí hou", en: "sometimes" },
+            { cn: "刻", py: "kè", en: "quarter (of an hour)" },
+            { cn: "例如", py: "lì rú", en: "for example" },
+            { cn: "休息", py: "xiū xi", en: "rest" },
+            { cn: "些", py: "xiē", en: "some" },
+            { cn: "分钟", py: "fēn zhōng", en: "minute" },
+            { cn: "写毛笔字、书法", py: "xiě máo bǐ zì, shū fǎ", en: "Chinese calligraphy" },
+
+            // ===== 新图 Y5-B3C1 =====
+            { cn: "介绍", py: "jiè shào", en: "introduce" },
+            { cn: "先生", py: "xiān sheng", en: "Mr." },
+            { cn: "小姐", py: "xiǎo jiě", en: "Miss / Ms" },
+            { cn: "岁", py: "suì", en: "age" },
+            { cn: "中国", py: "zhōng guó", en: "China" },
+            { cn: "香港", py: "xiāng gǎng", en: "Hong Kong" },
+            { cn: "名字", py: "míng zi", en: "name" },
+            { cn: "出生", py: "chū shēng", en: "be born" },
+            { cn: "住在", py: "zhù zài", en: "live in" },
+            { cn: "日期", py: "rì qī", en: "date" },
+            { cn: "太太", py: "tài tai", en: "Mrs." },
+            { cn: "年级", py: "nián jí", en: "grade / year" },
+            { cn: "女生名", py: "nǚ shēng míng", en: "girl's name / full name" },
+            { cn: "男", py: "nán", en: "boy / male" },
+            { cn: "生日", py: "shēng rì", en: "birthday" },
+            { cn: "现在", py: "xiàn zài", en: "now" },
+            { cn: "姓", py: "xìng", en: "surname" },
+            { cn: "希望", py: "xī wàng", en: "hope" },
+            { cn: "开心", py: "kāi xīn", en: "happy" },
+            { cn: "日本", py: "rì běn", en: "Japan" },
+            { cn: "印度", py: "yìn dù", en: "India" },
+            { cn: "韩国", py: "hán guó", en: "Korea" },
+            { cn: "英国", py: "yīng guó", en: "UK" },
+            { cn: "菲律宾", py: "fēi lǜ bīn", en: "Philippines" },
+            { cn: "来", py: "lái", en: "come" },
+            { cn: "伦敦", py: "lún dūn", en: "London" },
+            { cn: "网上", py: "wǎng shàng", en: "internet / online" },
+            { cn: "收", py: "shōu", en: "receive" },
+            { cn: "觉得", py: "jué de", en: "feel / think" },
+            { cn: "很难", py: "hěn nán", en: "very hard" },
+            { cn: "号", py: "hào", en: "number / date" },
+
+            // ===== 新图 Y5-B3C2 =====
+            { cn: "家", py: "jiā", en: "home" },
+            { cn: "客厅", py: "kè tīng", en: "living room" },
+            { cn: "饭厅", py: "fàn tīng", en: "dining room" },
+            { cn: "书房", py: "shū fáng", en: "study room" },
+            { cn: "睡房", py: "shuì fáng", en: "bedroom" },
+            { cn: "厕所", py: "cè suǒ", en: "toilet" },
+            { cn: "浴室", py: "yù shì", en: "bathroom" },
+            { cn: "厨房", py: "chú fáng", en: "kitchen" },
+            { cn: "欢迎", py: "huān yíng", en: "welcome" },
+            { cn: "床", py: "chuáng", en: "bed" },
+            { cn: "椅子", py: "yǐ zi", en: "chair" },
+            { cn: "饭桌", py: "fàn zhuō", en: "dining table" },
+            { cn: "空调", py: "kōng tiáo", en: "air conditioner" },
+            { cn: "衣柜", py: "yī guì", en: "closet / wardrobe" },
+            { cn: "电视机", py: "diàn shì jī", en: "TV" },
+            { cn: "沙发", py: "shā fā", en: "sofa" },
+            { cn: "书架", py: "shū jià", en: "bookshelf" },
+            { cn: "电话", py: "diàn huà", en: "phone" },
+            { cn: "洗衣机", py: "xǐ yī jī", en: "washing machine" },
+            { cn: "冰箱", py: "bīng xiāng", en: "fridge" },
+            { cn: "手机", py: "shǒu jī", en: "phone" },
+            { cn: "阳台", py: "yáng tái", en: "balcony" },
+            { cn: "花园", py: "huā yuán", en: "garden" },
+            { cn: "茶几", py: "chá jī", en: "coffee table" },
+            { cn: "烤箱", py: "kǎo xiāng", en: "oven" },
+            { cn: "门", py: "mén", en: "door" },
+            { cn: "衣服", py: "yī fu", en: "clothes" },
+            { cn: "里", py: "lǐ", en: "inside" },
+            { cn: "窗户", py: "chuāng hù", en: "window" },
+            { cn: "灯/台灯", py: "dēng / tái dēng", en: "light / lamp" },
+            { cn: "这是", py: "zhè shì", en: "this is" },
+            { cn: "吃早/午/晚饭", py: "chī zǎo / wǔ / wǎn fàn", en: "eat breakfast/lunch/dinner" },
+            { cn: "那是", py: "nà shì", en: "that is" },
+            { cn: "做功课", py: "zuò gōng kè", en: "do homework" },
+            { cn: "睡觉", py: "shuì jiào", en: "sleep" },
+            { cn: "玩电脑游戏", py: "wán diàn nǎo yóu xì", en: "play computer games" },
+            { cn: "就", py: "jiù", en: "then / just" },
+            { cn: "位", py: "wèi", en: "measure word for people" },
+            { cn: "一早", py: "yì zǎo", en: "early morning" },
+            { cn: "布置", py: "bù zhì", en: "decorate / arrange" },
+            { cn: "累", py: "lèi", en: "tired" },
+            { cn: "食物", py: "shí wù", en: "food" },
+
+            // ===== 新图 Y5-B3C3 (一) & (二) =====
+            { cn: "百货公司", py: "bǎi huò gōng sī", en: "department store" },
+            { cn: "部", py: "bù", en: "department" },
+            { cn: "文具部", py: "wén jù bù", en: "stationery department" },
+            { cn: "家具部", py: "jiā jù bù", en: "furniture department" },
+            { cn: "时装部", py: "shí zhuāng bù", en: "fashion department" },
+            { cn: "电器部", py: "diàn qì bù", en: "appliance department" },
+            { cn: "歌星", py: "gē xīng", en: "singer / pop star" },
+            { cn: "礼物", py: "lǐ wù", en: "gift" },
+            { cn: "CD/DVD部", py: "CD/DVD bù", en: "CD/DVD department" },
+            { cn: "糖果部", py: "táng guǒ bù", en: "candy department" },
+            { cn: "下个星期", py: "xià gè xīng qī", en: "next week" },
+            { cn: "参加", py: "cān jiā", en: "participate / join" },
+            { cn: "庆祝", py: "qìng zhù", en: "celebrate" },
+            { cn: "庆祝会", py: "qìng zhù huì", en: "celebration party" },
+            { cn: "买", py: "mǎi", en: "buy" },
+            { cn: "因为", py: "yīn wèi", en: "because" },
+            { cn: "晚餐", py: "wǎn cān", en: "dinner" },
+            { cn: "布丁", py: "bù dīng", en: "pudding" },
+            { cn: "奶酪", py: "nǎi lào", en: "cheese" },
+            { cn: "盒", py: "hé", en: "box" },
+            { cn: "丰富", py: "fēng fù", en: "rich / abundant" },
+            { cn: "不同", py: "bù tóng", en: "different" },
+            { cn: "最后", py: "zuì hòu", en: "finally / last" },
+            { cn: "交换", py: "jiāo huàn", en: "exchange" },
+            { cn: "火鸡", py: "huǒ jī", en: "turkey" },
+            { cn: "种类", py: "zhǒng lèi", en: "types / kinds" },
+            { cn: "互相", py: "hù xiāng", en: "each other" },
+            { cn: "巧克力", py: "qiǎo kè lì", en: "chocolate" },
+            { cn: "明年", py: "míng nián", en: "next year" },
+
+            // ===== 日常用品分类词汇 =====
+            { cn: "毛巾", py: "máo jīn", en: "towel" },
+            { cn: "镜子", py: "jìng zi", en: "mirror" },
+            { cn: "梳子", py: "shū zi", en: "comb" },
+            { cn: "洗衣液", py: "xǐ yī yè", en: "laundry detergent" },
+            { cn: "牙膏", py: "yá gāo", en: "toothpaste" },
+            { cn: "牙刷", py: "yá shuā", en: "toothbrush" },
+            { cn: "香皂", py: "xiāng zào", en: "soap" },
+            { cn: "电视", py: "diàn shì", en: "television" },
+            { cn: "暖气", py: "nuǎn qì", en: "heating" },
+            { cn: "收音机", py: "shōu yīn jī", en: "radio" },
+            { cn: "钟", py: "zhōng", en: "clock" },
+            { cn: "书桌", py: "shū zhuō", en: "desk" },
+            { cn: "连衣裙", py: "lián yī qún", en: "dress" },
+            { cn: "毛衣", py: "máo yī", en: "sweater" },
+            { cn: "长裤/短裤", py: "cháng kù / duǎn kù", en: "long pants / shorts" },
+            { cn: "牛仔裤", py: "niú zǎi kù", en: "jeans" },
+            { cn: "衬衫", py: "chèn shān", en: "shirt" },
+            { cn: "大衣", py: "dà yī", en: "coat" },
+            { cn: "铅笔", py: "qiān bǐ", en: "pencil" },
+            { cn: "橡皮", py: "xiàng pí", en: "eraser" },
+            { cn: "尺子", py: "chǐ zi", en: "ruler" },
+            { cn: "文具盒", py: "wén jù hé", en: "pencil case" },
+            { cn: "剪刀", py: "jiǎn dāo", en: "scissors" },
+            { cn: "固体胶", py: "gù tǐ jiāo", en: "glue stick" },
+            { cn: "卷笔刀", py: "juǎn bǐ dāo", en: "pencil sharpener" },
+
+            // ===== 参考词汇：圣诞节 =====
+            { cn: "开圣诞派对", py: "kāi shèng dàn pài duì", en: "hold a Christmas party" },
+            { cn: "参加圣诞庆祝会", py: "cān jiā shèng dàn qìng zhù huì", en: "join the Christmas celebration" },
+            { cn: "送圣诞卡", py: "sòng shèng dàn kǎ", en: "send Christmas cards" },
+            { cn: "布置客厅", py: "bù zhì kè tīng", en: "decorate the living room" },
+            { cn: "去旅行", py: "qù lǚ xíng", en: "go travelling" },
+            { cn: "吃烤火鸡", py: "chī kǎo huǒ jī", en: "eat roast turkey" },
+            { cn: "吃布丁", py: "chī bù dīng", en: "eat pudding" },
+            { cn: "送礼物", py: "sòng lǐ wù", en: "give gifts" },
+            { cn: "吃丰富的圣诞晚餐", py: "chī fēng fù de shèng dàn wǎn cān", en: "eat a rich Christmas dinner" },
+            { cn: "交换礼物", py: "jiāo huàn lǐ wù", en: "exchange gifts" },
+            { cn: "唱圣诞歌", py: "chàng shèng dàn gē", en: "sing Christmas songs" },
+            { cn: "装饰圣诞树", py: "zhuāng shì shèng dàn shù", en: "decorate the Christmas tree" },
+            { cn: "开心/高兴", py: "kāi xīn / gāo xìng", en: "happy / glad" },
+            { cn: "买礼物", py: "mǎi lǐ wù", en: "buy gifts" },
+            { cn: "玩游戏", py: "wán yóu xì", en: "play games" },
+            { cn: "一起", py: "yì qǐ", en: "together" }
+        ];
+
+        // 练习题目数量
+        const QUIZ_LENGTH = 10;
+        let quizData = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        // 初始化
+        window.onload = () => {
+            renderStudyCards();
+            document.getElementById('word-count').innerText = `共 ${vocabulary.length} 个词汇`;
+        };
+
+        // 切换标签
+        function switchTab(tab) {
+            const studySection = document.getElementById('study-section');
+            const quizSection = document.getElementById('quiz-section');
+            const tabs = document.querySelectorAll('.tab-btn');
+
+            if (tab === 'study') {
+                studySection.style.display = 'block';
+                quizSection.style.display = 'none';
+                tabs[0].classList.add('active');
+                tabs[1].classList.remove('active');
+            } else {
+                studySection.style.display = 'none';
+                quizSection.style.display = 'block';
+                tabs[0].classList.remove('active');
+                tabs[1].classList.add('active');
+                startQuiz();
+            }
+        }
+
+        // 渲染卡片
+        function renderStudyCards(filterText = '') {
+            const grid = document.getElementById('word-grid');
+            grid.innerHTML = '';
+            
+            const lowerFilter = filterText.toLowerCase();
+            let count = 0;
+
+            vocabulary.forEach(word => {
+                if (filterText === '' || 
+                    word.cn.includes(filterText) || 
+                    word.py.toLowerCase().includes(lowerFilter) || 
+                    word.en.toLowerCase().includes(lowerFilter)) {
+                    
+                    const card = document.createElement('div');
+                    card.className = 'word-card';
+                    card.innerHTML = `
+                        <div class="word-chinese">${word.cn}</div>
+                        <div class="word-pinyin">${word.py}</div>
+                        <div class="word-english">${word.en}</div>
+                    `;
+                    grid.appendChild(card);
+                    count++;
+                }
+            });
+            document.getElementById('word-count').innerText = `显示 ${count} / ${vocabulary.length} 个词汇`;
+        }
+
+        // 搜索过滤
+        function filterWords() {
+            const searchInput = document.getElementById('search-input').value;
+            renderStudyCards(searchInput);
+        }
+
+        // 开始测验
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            
+            const shuffled = [...vocabulary].sort(() => 0.5 - Math.random());
+            quizData = shuffled.slice(0, QUIZ_LENGTH);
+
+            document.getElementById('quiz-content').style.display = 'block';
+            document.getElementById('result-screen').style.display = 'none';
+
+            showQuestion();
+        }
+
+        // 显示题目
+        function showQuestion() {
+            const currentQ = quizData[currentQuestionIndex];
+            
+            document.getElementById('progress-text').innerText = `题目: ${currentQuestionIndex + 1} / ${QUIZ_LENGTH}`;
+            document.getElementById('question-word').innerText = currentQ.cn;
+            document.getElementById('question-pinyin').innerText = currentQ.py;
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            let options = [currentQ.en];
+            const allOtherEn = vocabulary
+                .filter(v => v.en !== currentQ.en && v.cn !== currentQ.cn)
+                .map(v => v.en);
+            
+            // 去重其他选项
+            const uniqueOthers = [...new Set(allOtherEn)];
+            const shuffledOthers = uniqueOthers.sort(() => 0.5 - Math.random());
+            
+            for(let i=0; i<3 && i<shuffledOthers.length; i++) {
+                options.push(shuffledOthers[i]);
+            }
+            
+            options.sort(() => 0.5 - Math.random());
+
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(btn, opt, currentQ.en);
+                optionsContainer.appendChild(btn);
+            });
+
+            document.getElementById('feedback-text').innerText = '';
+            document.getElementById('next-btn').style.display = 'none';
+        }
+
+        // 检查答案
+        function checkAnswer(selectedBtn, selectedOption, correctOption) {
+            const allBtns = document.querySelectorAll('.option-btn');
+            allBtns.forEach(btn => btn.disabled = true);
+
+            const feedbackText = document.getElementById('feedback-text');
+
+            if (selectedOption === correctOption) {
+                selectedBtn.classList.add('correct');
+                feedbackText.innerText = '✅ 回答正确！太棒了！';
+                feedbackText.style.color = 'var(--success-color)';
+                score++;
+            } else {
+                selectedBtn.classList.add('wrong');
+                feedbackText.innerText = `❌ 哎呀，错了。正确答案是: ${correctOption}`;
+                feedbackText.style.color = 'var(--error-color)';
+                
+                allBtns.forEach(btn => {
+                    if (btn.innerText === correctOption) {
+                        btn.classList.add('correct');
+                    }
+                });
+            }
+
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.style.display = 'inline-block';
+            
+            if (currentQuestionIndex === QUIZ_LENGTH - 1) {
+                nextBtn.innerText = '查看结果 🏁';
+            } else {
+                nextBtn.innerText = '下一题 ➡️';
+            }
+        }
+
+        // 下一题
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < QUIZ_LENGTH) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        // 显示结果
+        function showResult() {
+            document.getElementById('quiz-content').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'block';
+            
+            document.getElementById('score-text').innerText = score;
+            
+            const msgEl = document.getElementById('result-msg');
+            if (score === QUIZ_LENGTH) {
+                msgEl.innerText = "完美！你是个语言天才！🌟";
+            } else if (score >= QUIZ_LENGTH * 0.7) {
+                msgEl.innerText = "非常优秀！继续保持！👍";
+            } else {
+                msgEl.innerText = "继续加油，多复习一下吧！📚";
+            }
+        }
+    </script>
+</body>
+</html>
